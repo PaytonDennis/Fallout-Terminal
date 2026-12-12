@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "fallout-terminal-backend"
+resolve_s3 = true
+s3_prefix = "fallout-terminal-backend"
+region = "us-east-2"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "DbUrl=\"jdbc:postgresql://ep-frosty-queen-bdcuucjl-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require\" DbUsername=\"neondb_owner\""
+image_repositories = []
+
+[default.global.parameters]
+region = "us-east-2"
