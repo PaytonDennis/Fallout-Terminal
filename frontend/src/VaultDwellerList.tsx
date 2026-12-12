@@ -15,7 +15,7 @@ function VaultDwellerList() {
     <div>
       {dwellers.map((d: any) => (
         <p key={d.id}>
-          {d.name} - {d.occupation}
+          {d.name} - Age {d.age} - {d.occupation}
         </p>
       ))}
     </div>
