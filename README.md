@@ -12,6 +12,6 @@ Run locally: backend && ./mvnw spring-boot:run (port 8080), frontend && npm run 
 
 Commands: Help, Status, Back, Exit, Vault boy, Dwellers, Food Storage, Add Dweller, Add Food, Remove Dweller, Remove Food
 
-!Database is currently down, in process of migrating from RDS to Neon and EC2 to Lambda
+Backend runs on AWS Lambda (SnapStart) behind API Gateway, with the database on Neon Postgres. Build the Lambda package with `./mvnw clean package -Plambda -DskipTests` and deploy with `sam deploy --guided` from backend/ (see backend/template.yaml).
 
 <img width="1615" height="892" alt="falloutterminal" src="https://github.com/user-attachments/assets/d96642c0-37d2-4ea4-ba34-bcac92923b15" />

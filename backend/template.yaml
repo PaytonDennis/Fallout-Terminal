@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Fallout Terminal backend - Spring Boot on AWS Lambda, Neon Postgres
+
+Parameters:
+  DbUrl:
+    Type: String
+    Description: Neon JDBC URL, e.g. jdbc:postgresql://ep-xxx-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require
+  DbUsername:
+    Type: String
+  DbPassword:
+    Type: String
+    NoEcho: true
+
+Resources:
+  BackendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: com.example.backend.StreamLambdaHandler::handleRequest
+      Runtime: java17
+      CodeUri: target/backend-lambda.zip
+      MemorySize: 1024
+      Timeout: 30
+      # SnapStart snapshots the started Spring app so cold starts are ~1s instead of ~8s
+      AutoPublishAlias: live
+      SnapStart:
+        ApplyOn: PublishedVersions
+      Environment:
+        Variables:
+          SPRING_DATASOURCE_URL: !Ref DbUrl
+          SPRING_DATASOURCE_USERNAME: !Ref DbUsername
+          SPRING_DATASOURCE_PASSWORD: !Ref DbPassword
+          SPRING_JPA_HIBERNATE_DDL_AUTO: update
+          # One Lambda instance handles one request at a time; keep the pool tiny
+          SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: '2'
+          SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: '0'
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            PayloadFormatVersion: '1.0'
+            TimeoutInMillis: 29000
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the backend (try <ApiUrl>/api/message)
+    Value: !Sub 'https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com'
